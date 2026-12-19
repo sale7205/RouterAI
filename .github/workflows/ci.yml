@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Least privilege: the workflow only reads the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: router
+          POSTGRES_PASSWORD: router
+          POSTGRES_DB: router
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U router -d router"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://router:router@127.0.0.1:5432/router
+      APP_URL: http://127.0.0.1:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Throwaway secrets, generated per run and masked in the logs.
+      - name: Generate test secrets
+        run: |
+          key="$(openssl rand -base64 32)"
+          cron="$(openssl rand -hex 32)"
+          echo "::add-mask::$key"
+          echo "::add-mask::$cron"
+          echo "APP_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
+          echo "CRON_SECRET=$cron" >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm run db:deploy
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Start the production server
+        run: |
+          npm start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:3000/api/health && exit 0
+            sleep 1
+          done
+          cat server.log
+          exit 1
+
+      - name: Security regression suite
+        run: npm run security:check
+
+      - name: Server log
+        if: always()
+        run: cat server.log || true

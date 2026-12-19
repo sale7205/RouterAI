@@ -1,0 +1,272 @@
+// Router — commercial multi-tenant schema.
+//
+// Money is stored as integer micro-USD (1 USD = 1_000_000) everywhere. Floats
+// are never used for balances: a cent lost to rounding is a support ticket.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum LedgerReason {
+  TOPUP_PURCHASE
+  MANUAL_GRANT
+  REFUND
+  USAGE_OVERAGE
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique // always stored lowercased
+  emailVerifiedAt DateTime?
+  // Null for accounts that only ever signed in through an OAuth provider.
+  passwordHash    String?
+  name            String?
+  imageUrl        String?
+  role            Role      @default(USER)
+
+  stripeCustomerId String? @unique
+  /// Paddle Billing customer (ctm_…), when Paddle is the payment provider.
+  paddleCustomerId String? @unique
+
+  // Purchased top-up balance, spent only after the plan allowance runs out.
+  // Does not expire at period end.
+  balanceMicroUsd Int @default(0)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  lastLoginAt DateTime?
+  /// Set by an admin to lock an account. A disabled user's sessions stop
+  /// resolving, so this takes effect on their next request.
+  disabledAt  DateTime?
+
+  sessions      Session[]
+  oauthAccounts OAuthAccount[]
+  subscription  Subscription?
+  usageRecords  UsageRecord[]
+  usagePeriods  UsagePeriod[]
+  tokens        VerificationToken[]
+  ledger        LedgerEntry[]
+  conversations Conversation[]
+
+  @@index([createdAt])
+}
+
+model Session {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Only the hash is stored, so a database leak does not hand over live sessions.
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  ip         String?
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OAuthAccount {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  provider          String // "google" | "github"
+  providerAccountId String
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model VerificationToken {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tokenHash  String       @unique
+  purpose    TokenPurpose
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([userId, purpose])
+}
+
+model Subscription {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Matches an id in src/lib/billing/plans.ts. Plans live in code, not the
+  // database, so a price change is a deploy and not a data migration.
+  planId String             @default("free")
+  status SubscriptionStatus @default(ACTIVE)
+
+  stripeSubscriptionId String? @unique
+  stripePriceId        String?
+  paddleSubscriptionId String? @unique
+  paddlePriceId        String?
+
+  currentPeriodStart DateTime @default(now())
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean  @default(false)
+  /// When Stripe first reported a failed renewal. Paid limits are kept for a
+  /// short grace period from here while Stripe retries the card.
+  pastDueSince       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+/// One row per user per billing period: the number a quota check reads.
+model UsagePeriod {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  periodStart DateTime
+  periodEnd   DateTime
+
+  /// Retail value of usage charged against the plan allowance.
+  spentMicroUsd Int @default(0)
+  /// What the same usage cost us upstream, for margin reporting.
+  costMicroUsd  Int @default(0)
+  requests      Int @default(0)
+
+  @@unique([userId, periodStart])
+  @@index([userId])
+}
+
+/// Immutable per-request record, kept for invoices, support and analytics.
+model UsageRecord {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  modelId  String
+  provider String
+
+  inputTokens  Int
+  outputTokens Int
+  /// True when token counts were estimated because the provider sent none.
+  estimated    Boolean @default(false)
+
+  costMicroUsd    Int
+  chargedMicroUsd Int
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([modelId])
+}
+
+/// Money added to or removed from the purchased balance.
+model LedgerEntry {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  amountMicroUsd Int // positive credits the balance, negative debits it
+  reason         LedgerReason
+  note           String?
+  stripeObjectId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// Webhook idempotency: Stripe retries, and a replayed event must not double-credit.
+model ProcessedWebhook {
+  eventId     String   @id
+  type        String
+  processedAt DateTime @default(now())
+}
+
+/// Fixed-window request counters shared by every app instance. The key is an
+/// HMAC of the rule, the caller and the window, so client addresses and emails
+/// are never stored in the clear.
+model RateLimitCounter {
+  key       String   @id
+  count     Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+/// One saved conversation. The title, model and every message live inside
+/// `ciphertext` (AES-256-GCM, bound to this user and chat id), so a database
+/// dump does not expose what anyone wrote.
+model Conversation {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Generated by the client; unique only within one user's chats.
+  id String
+
+  /// Null once deleted: the row stays as a tombstone so other devices learn
+  /// about the deletion instead of uploading their copy again.
+  ciphertext Bytes?
+  sizeBytes  Int       @default(0)
+  /// Client clock (ms) of the last edit, used for last-write-wins.
+  revision   BigInt
+  deletedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, id])
+  @@index([userId, updatedAt])
+}
+
+/// Every privileged action, written in the same request that performs it.
+/// Ids are plain strings rather than relations so the trail survives account
+/// deletion.
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  action       String
+  targetUserId String?
+  details      Json?
+  ip           String?
+  createdAt    DateTime @default(now())
+
+  @@index([targetUserId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}

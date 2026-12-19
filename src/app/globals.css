@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark-first palette. Every colour is a channel triple so Tailwind's
+   `/opacity` modifiers keep working through the CSS variables. */
+:root,
+:root[data-theme="dark"] {
+  --surface-0: 12 13 16;
+  --surface-1: 20 21 26;
+  --surface-2: 28 30 36;
+  --surface-3: 39 41 48;
+  --line: 52 55 64;
+  --ink: 236 238 243;
+  --ink-muted: 160 165 178;
+  --ink-faint: 112 117 130;
+  --accent: 129 140 248;
+  --accent-soft: 49 46 129;
+  --code-bg: 17 18 23;
+  --warn-ink: 252 211 77;
+  --danger-ink: 252 165 165;
+  --ok-ink: 52 211 153;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --surface-0: 255 255 255;
+  --surface-1: 247 247 249;
+  --surface-2: 240 240 244;
+  --surface-3: 228 229 235;
+  --line: 214 216 223;
+  --ink: 24 26 32;
+  --ink-muted: 92 97 110;
+  --ink-faint: 133 138 150;
+  --accent: 79 70 229;
+  --accent-soft: 224 225 255;
+  --code-bg: 243 244 248;
+  --warn-ink: 146 64 14;
+  --danger-ink: 153 27 27;
+  --ok-ink: 4 120 87;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-surface-0 text-ink antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+  }
+}
+
+@layer components {
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line)) transparent;
+  }
+  .scrollbar-slim::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scrollbar-slim::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--line));
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .scrollbar-slim::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Status colours readable on both themes. */
+  .text-warn {
+    color: rgb(var(--warn-ink));
+  }
+  .text-danger {
+    color: rgb(var(--danger-ink));
+  }
+  .text-ok {
+    color: rgb(var(--ok-ink));
+  }
+
+  .focus-ring {
+    @apply outline-none ring-offset-0 focus-visible:ring-2 focus-visible:ring-accent/70;
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ * Markdown prose. Hand-rolled instead of @tailwindcss/typography so
+ * the chat transcript keeps a tight, chat-native rhythm.
+ * ---------------------------------------------------------------- */
+.prose-chat {
+  @apply text-[15px] leading-7 text-ink;
+}
+.prose-chat > * + * {
+  @apply mt-4;
+}
+.prose-chat h1 {
+  @apply mt-6 text-xl font-semibold tracking-tight;
+}
+.prose-chat h2 {
+  @apply mt-6 text-lg font-semibold tracking-tight;
+}
+.prose-chat h3 {
+  @apply mt-5 text-base font-semibold tracking-tight;
+}
+.prose-chat h4,
+.prose-chat h5,
+.prose-chat h6 {
+  @apply mt-4 text-sm font-semibold uppercase tracking-wide text-ink-muted;
+}
+.prose-chat p {
+  @apply whitespace-pre-wrap;
+}
+.prose-chat strong {
+  @apply font-semibold text-ink;
+}
+.prose-chat em {
+  @apply italic;
+}
+.prose-chat a {
+  @apply text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent;
+}
+.prose-chat ul {
+  @apply list-disc space-y-1.5 pl-6 marker:text-ink-faint;
+}
+.prose-chat ol {
+  @apply list-decimal space-y-1.5 pl-6 marker:text-ink-faint;
+}
+.prose-chat li > ul,
+.prose-chat li > ol {
+  @apply mt-1.5;
+}
+.prose-chat li p {
+  @apply whitespace-pre-wrap;
+}
+.prose-chat blockquote {
+  @apply border-l-2 border-line pl-4 text-ink-muted;
+}
+.prose-chat hr {
+  @apply border-line;
+}
+.prose-chat table {
+  @apply block w-full overflow-x-auto border-collapse text-sm;
+}
+.prose-chat th,
+.prose-chat td {
+  @apply border border-line px-3 py-2 text-left align-top;
+}
+.prose-chat th {
+  @apply bg-surface-2 font-semibold;
+}
+.prose-chat :not(pre) > code {
+  @apply rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-ink;
+}
+.prose-chat pre {
+  @apply m-0 overflow-x-auto p-4 font-mono text-[13px] leading-relaxed;
+  background: rgb(var(--code-bg));
+}
+.prose-chat pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+
+/* highlight.js token colours, themed from the same variables. */
+.hljs-comment,
+.hljs-quote {
+  color: rgb(var(--ink-faint));
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section,
+.hljs-doctag,
+.hljs-name,
+.hljs-type {
+  color: #c792ea;
+}
+:root[data-theme="light"] .hljs-keyword,
+:root[data-theme="light"] .hljs-selector-tag,
+:root[data-theme="light"] .hljs-literal,
+:root[data-theme="light"] .hljs-section,
+:root[data-theme="light"] .hljs-doctag,
+:root[data-theme="light"] .hljs-name,
+:root[data-theme="light"] .hljs-type {
+  color: #8250df;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-meta .hljs-string {
+  color: #a5d6a7;
+}
+:root[data-theme="light"] .hljs-string,
+:root[data-theme="light"] .hljs-regexp,
+:root[data-theme="light"] .hljs-addition,
+:root[data-theme="light"] .hljs-attribute {
+  color: #0a7d3f;
+}
+.hljs-number,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: #f78c6c;
+}
+:root[data-theme="light"] .hljs-number,
+:root[data-theme="light"] .hljs-variable,
+:root[data-theme="light"] .hljs-template-variable {
+  color: #b35309;
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-built_in {
+  color: #82aaff;
+}
+:root[data-theme="light"] .hljs-title,
+:root[data-theme="light"] .hljs-title.class_,
+:root[data-theme="light"] .hljs-title.function_,
+:root[data-theme="light"] .hljs-built_in {
+  color: #0550ae;
+}
+.hljs-attr,
+.hljs-property,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #ffcb6b;
+}
+:root[data-theme="light"] .hljs-attr,
+:root[data-theme="light"] .hljs-property,
+:root[data-theme="light"] .hljs-symbol {
+  color: #953800;
+}
+.hljs-deletion {
+  color: #ff8a80;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 600;
+}

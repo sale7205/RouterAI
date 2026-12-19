@@ -1,0 +1,81 @@
+{
+  "name": "router",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Self-hosted AI chat with seven providers, streaming replies and per-message cost estimates.",
+  "keywords": [
+    "ai",
+    "llm",
+    "chat",
+    "router",
+    "claude",
+    "openai",
+    "gemini",
+    "deepseek",
+    "grok",
+    "mistral",
+    "kimi",
+    "nextjs"
+  ],
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "security:check": "node scripts/security-check.mjs",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate",
+    "pricing": "tsx scripts/pricing-report.ts",
+    "admin": "tsx scripts/admin.ts",
+    "test": "tsx --import ./test/setup.ts --test test/*.test.ts",
+    "models:check": "tsx scripts/models-check.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "@vercel/oidc": "4.0.7",
+    "botid": "1.5.11",
+    "lucide-react": "^0.454.0",
+    "next": "^15.1.6",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^9.0.1",
+    "rehype-highlight": "^7.0.1",
+    "remark-gfm": "^4.0.0",
+    "stripe": "^22.6.2",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.0.7",
+    "@types/react-dom": "^19.0.3",
+    "autoprefixer": "^10.4.20",
+    "dotenv": "^16.4.7",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.1.6",
+    "highlight.js": "^11.11.1",
+    "postcss": "^8.5.28",
+    "prisma": "^7.10.0",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "postcss": "^8.5.28",
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  },
+  "repository": {
+    "url": "git+https://github.com/sale7205/RouterAI.git",
+    "type": "git"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -1,0 +1,28 @@
+# Local Postgres for development. Production uses any managed Postgres; the
+# app only needs DATABASE_URL.
+#
+#   docker compose up -d
+#   DATABASE_URL=postgresql://router:router@127.0.0.1:5432/router
+#
+# The port is bound to 127.0.0.1 so the database is not reachable from the
+# network, and the password is for local use only.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: router
+      POSTGRES_PASSWORD: router
+      POSTGRES_DB: router
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - router-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U router -d router"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  router-postgres:

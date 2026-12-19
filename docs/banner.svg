@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 294" role="img" aria-label="Router — One conversation, seven providers">
+<defs><linearGradient id="bg" x2="1" y2=".35"><stop stop-color="#101322"/><stop offset="1" stop-color="#1c2340"/></linearGradient><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#a6b7ff" opacity=".17"/></pattern></defs>
+<rect width="1200" height="294" rx="24" fill="url(#bg)"/>
+<path fill="url(#grid)" d="M540 0h640v294H540z"/>
+<g font-family="system-ui,sans-serif">
+<text x="62" y="87" font-size="17" font-weight="600" letter-spacing="4" fill="#84e6cd">SELF-HOSTED AI CHAT</text>
+<text x="56" y="176" font-size="94" font-weight="750" letter-spacing="-5" fill="#fafbff">Router</text>
+<text x="62" y="229" font-size="27" fill="#c8d2ee">One conversation. Seven providers.</text>
+<path d="M620 147H782" stroke="#acbafa" stroke-width="3"/>
+<path d="M570 120h55q10 0 10 10v32q0 10-10 10h-27l-16 13v-13h-12q-10 0-10-10v-32q0-10 10-10" fill="#303958" stroke="#acbafa" stroke-width="2"/>
+<path d="M578 140h39m-39 13h24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M780 147C900 147 870 39 978 39" fill="none" stroke="#ee9578" stroke-width="2.5"/><circle cx="978" cy="39" r="6" fill="#ee9578"/><text x="1000" y="46" font-size="20" font-weight="550" fill="#e5eaff">Claude</text>
+<path d="M780 147C900 147 870 75 978 75" fill="none" stroke="#5ee3be" stroke-width="2.5"/><circle cx="978" cy="75" r="6" fill="#5ee3be"/><text x="1000" y="82" font-size="20" font-weight="550" fill="#e5eaff">GPT</text>
+<path d="M780 147C900 147 870 111 978 111" fill="none" stroke="#62aaff" stroke-width="2.5"/><circle cx="978" cy="111" r="6" fill="#62aaff"/><text x="1000" y="118" font-size="20" font-weight="550" fill="#e5eaff">Gemini</text>
+<path d="M780 147C900 147 870 147 978 147" fill="none" stroke="#8596ff" stroke-width="2.5"/><circle cx="978" cy="147" r="6" fill="#8596ff"/><text x="1000" y="154" font-size="20" font-weight="550" fill="#e5eaff">DeepSeek</text>
+<path d="M780 147C900 147 870 183 978 183" fill="none" stroke="#bc98ff" stroke-width="2.5"/><circle cx="978" cy="183" r="6" fill="#bc98ff"/><text x="1000" y="190" font-size="20" font-weight="550" fill="#e5eaff">Kimi</text>
+<path d="M780 147C900 147 870 219 978 219" fill="none" stroke="#fb829e" stroke-width="2.5"/><circle cx="978" cy="219" r="6" fill="#fb829e"/><text x="1000" y="226" font-size="20" font-weight="550" fill="#e5eaff">Grok</text>
+<path d="M780 147C900 147 870 255 978 255" fill="none" stroke="#ffbf68" stroke-width="2.5"/><circle cx="978" cy="255" r="6" fill="#ffbf68"/><text x="1000" y="262" font-size="20" font-weight="550" fill="#e5eaff">Mistral</text>
+<rect x="738" y="105" width="84" height="84" rx="22" fill="#111524" stroke="#636e99" stroke-width="2"/><circle cx="767" cy="134" r="8" fill="#818cf8"/><circle cx="793" cy="134" r="8" fill="#10a37f"/><circle cx="767" cy="160" r="8" fill="#d97757"/><circle cx="793" cy="160" r="8" fill="#4285f4"/></g></svg>
