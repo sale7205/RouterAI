@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/db";
-import { providerAccessSummary } from "@/lib/server/keys";
 import { isSelfHosted } from "@/lib/server/mode";
 import { reportError } from "@/lib/server/monitoring";
 
@@ -12,15 +11,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   if (isSelfHosted()) {
-    const summary = providerAccessSummary();
-    return Response.json(
-      {
-        ok: true,
-        mode: "self-hosted",
-        configuredProviders: summary.readyProviders.length,
-      },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   }
 
   try {
@@ -30,7 +21,7 @@ export async function GET() {
         setTimeout(() => reject(new Error("database ping timed out")), 3_000),
       ),
     ]);
-    return Response.json({ ok: true, mode: "saas" }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     reportError(error, { where: "api/health" });
     return Response.json(
